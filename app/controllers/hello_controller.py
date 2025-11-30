@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.services.hello_service import get_hello_message # Imports the service function
+from app.services.hello_service import get_hello_message, greet_by_name # Imports the service function
 
 # import app.services.hello_service as hello_service -> Class-Based Services / another type of import stmt.
 # You can access any function defined in that file using the prefix -> hello_service.get_hello_message()
@@ -10,6 +10,17 @@ router = APIRouter() # 1. Creates a specialized router instance
 def hello_api():     # 3. The Controller function (Endpoint handler)
     # 4. Delegates business logic entirely to the Service Layer
     return {"message": get_hello_message()}
+    
+# 2. GET /hello/{name} → Path param
+@router.get("/hello/{name}")
+def hello_path_param(name: str):
+    return {"message": greet_by_name(name)}
+
+# 3. GET /hello-query → Query param
+# Here, = "World" is default value for name (in case there is no Qry Parm in req). Making this Query Param as OPTIONAL.
+@router.get("/hello-query")
+def hello_query_param(name: str = "World"):
+    return {"message": greet_by_name(name)}
 
 # ---------------------------------------------------------------------------------------------
 

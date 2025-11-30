@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from app.controllers.hello_controller import router as hello_router
+from app.controllers.student_controller import router as student_router
 
-# 1. Initialize the FastAPI application
+# 1. Initialize the FastAPI application.
+# This creates the main application instance. Think of this as defining the Spring container.
+# Arguments (title, version, description): These are crucial because FastAPI uses them to automatically generate your OpenAPI documentation (Swagger UI), which you can access at /docs.
 app = FastAPI(
     title="Layered Python API",
     version="0.1.0",
@@ -11,6 +14,7 @@ app = FastAPI(
 # 2. Include the router from your controller
 # The /api/v1 prefix is a common practice for versioning APIs.
 app.include_router(hello_router, prefix="/api/v1")
+app.include_router(student_router)
 
 # 3. Add a simple root endpoint for health checks (optional)
 @app.get("/", tags=["Health"])
@@ -19,3 +23,32 @@ async def root():
 
 # Note: In a real app, you would also set up database connections here
 # and use them as dependencies in your controllers/services.
+
+# ------------------------------------------------------------------------------------------
+
+# This file is the heart of our FastAPI application! 
+# This main.py serves the same purpose as the main class in a Spring Boot application annotated with @SpringBootApplication.
+# It sets up the framework, defines global settings, and wires all your different components (controllers) together.
+
+# from app.controllers.hello_controller import router as hello_router
+# Explanation: 
+# from app.controllers.hello_controller: This is standard Python module navigation, telling the application to look inside the app directory, 
+#                                        then the controllers directory, and find the hello_controller.py file.
+# import router: Inside your hello_controller.py, you defined an instance of APIRouter named router (e.g., router = APIRouter()).
+#                This line pulls that specific object into main.py.
+# as hello_router: This is a Python alias. It's a best practice to rename the imported router object (especially when you have multiple controllers, 
+#                  e.g., user_router, item_router) to prevent naming conflicts and clearly identify where it came from.
+
+
+# ------------------------------------------------------------------------------------------
+
+# app.include_router(hello_router, prefix="/api/v1")
+# Explanation: 
+# app.include_router(hello_router): This is the crucial registration step. You are telling the main FastAPI application instance (app) to take all the endpoints defined 
+#                                   in the hello_router and make them accessible.
+# prefix="/api/v1": This is extremely important for modern APIs. It means:
+#                   If your controller defined an endpoint as /hello.
+#                   The final, publicly accessible path becomes /api/v1/hello.
+#                   This allows you to easily introduce future versions (e.g., /api/v2) without breaking old client integrations.
+#
+# Analogy to Spring Boot: This is equivalent to setting a global path prefix on a Spring @RestController class using an annotation like: @RequestMapping("/api/v1/hello").
