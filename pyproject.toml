@@ -9,8 +9,8 @@ license = {text = "Open-Source"}
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.120.0",
-    "uvicorn>=0.36.0"
+    "fastapi>=0.120.0", # The web framework for controllers/routes
+    "uvicorn>=0.36.0"  # The ASGI server to run the app
 ]
 
 packages = [
