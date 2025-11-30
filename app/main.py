@@ -1,6 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from app.controllers.hello_controller import router as hello_router
 from app.controllers.student_controller import router as student_router
+from app.controllers.user_controller import router as user_router
+from pydantic import ValidationError
+from app.exceptions.handlers import (
+    http_exception_handler,
+    validation_exception_handler,
+)
+from app.exceptions.student_exceptions import StudentAgeException
 
 # 1. Initialize the FastAPI application.
 # This creates the main application instance. Think of this as defining the Spring container.
@@ -15,6 +23,11 @@ app = FastAPI(
 # The /api/v1 prefix is a common practice for versioning APIs.
 app.include_router(hello_router, prefix="/api/v1")
 app.include_router(student_router)
+app.include_router(user_router)
+
+# Register global handlers (ControllerAdvice equivalent)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(ValidationError, validation_exception_handler)
 
 # 3. Add a simple root endpoint for health checks (optional)
 @app.get("/", tags=["Health"])
@@ -52,3 +65,25 @@ async def root():
 #                   This allows you to easily introduce future versions (e.g., /api/v2) without breaking old client integrations.
 #
 # Analogy to Spring Boot: This is equivalent to setting a global path prefix on a Spring @RestController class using an annotation like: @RequestMapping("/api/v1/hello").
+
+
+# ---------------------------------------------------------------------------------------------------
+
+# Global exception handler for custom exception
+@app.exception_handler(StudentAgeException)
+async def student_age_exception_handler(request: Request, exc: StudentAgeException):
+    return JSONResponse(
+        status_code=400,
+        content={
+            "success": False,
+            "error": exc.message,
+            "submitted_age": exc.age,
+            "path": str(request.url)
+        }
+    )
+
+# Why we require the above Global Exception Handler ?
+# FastAPI does not know how to automatically convert your custom exception into an HTTP response.
+# Without a handler, the API will return a 500 Internal Server Error by default.
+# ✅ Essentially, this is FastAPI’s version of Spring Boot’s @ControllerAdvice, giving consistent, clean error responses across all routes.
+# Without the handler: FastAPI returns 500 Internal Server Error.
