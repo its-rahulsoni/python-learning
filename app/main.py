@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.controllers.hello_controller import router as hello_router
 from app.controllers.student_controller import router as student_router
 from app.controllers.user_controller import router as user_router
+from app.controllers.backgroundtasks_controller import router as background_tasks_router
 from pydantic import ValidationError
 from app.exceptions.handlers import (
     http_exception_handler,
@@ -13,6 +14,7 @@ from app.exceptions.handlers import (
 from app.exceptions.student_exceptions import StudentAgeException
 from app.controllers.order_controller import router as order_router
 from dotenv import load_dotenv # Used to load configuration from .env files
+from app.controllers.oop_demo_controller import router as oop_router
 
 # ----------------------------------------------------------------------
 # DYNAMIC ENVIRONMENT LOADING LOGIC
@@ -61,6 +63,8 @@ app.include_router(hello_router, prefix="/api/v1")
 app.include_router(student_router)
 app.include_router(user_router)
 app.include_router(order_router)
+app.include_router(background_tasks_router)
+app.include_router(oop_router)
 
 # Register global handlers (ControllerAdvice equivalent)
 app.add_exception_handler(HTTPException, http_exception_handler)
