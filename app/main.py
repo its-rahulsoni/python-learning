@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from app.controllers.hello_controller import router as hello_router
@@ -9,6 +11,40 @@ from app.exceptions.handlers import (
     validation_exception_handler,
 )
 from app.exceptions.student_exceptions import StudentAgeException
+from app.controllers.order_controller import router as order_router
+from dotenv import load_dotenv # Used to load configuration from .env files
+
+# ----------------------------------------------------------------------
+# DYNAMIC ENVIRONMENT LOADING LOGIC
+# ----------------------------------------------------------------------
+
+# 1a. Determine the environment to load. 
+# It checks the shell's APP_ENV variable (e.g., set via $env:APP_ENV="prod").
+# It defaults to 'local' if APP_ENV is not set.
+app_env = os.environ.get("APP_ENV", "local") 
+env_file_path = f".env.{app_env}"
+
+# 1b. Load the specified environment file.
+try:
+    # Attempt to load the environment-specific file (e.g., .env.dev)
+    load_dotenv(dotenv_path=env_file_path)
+    print(f"--- SUCCESS: Configuration loaded from {env_file_path} ---")
+except FileNotFoundError:
+    # If the specific file is missing, fall back to the standard .env
+    load_dotenv() 
+    print(f"--- WARNING: Specific config file '{env_file_path}' not found. Loaded default .env ---")
+except Exception as e:
+    print(f"--- ERROR loading environment file: {e} ---")
+
+# ----------------------------------------------------------------------
+# APPLICATION INITIALIZATION & CONFIGURATION
+# ----------------------------------------------------------------------
+
+# Now, we can safely access loaded environment variables for configuration.
+LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG")
+APP_TITLE = os.getenv("APP_TITLE", "Layered Python API")
+
+# ----------------------------------------------------------------------
 
 # 1. Initialize the FastAPI application.
 # This creates the main application instance. Think of this as defining the Spring container.
@@ -24,6 +60,7 @@ app = FastAPI(
 app.include_router(hello_router, prefix="/api/v1")
 app.include_router(student_router)
 app.include_router(user_router)
+app.include_router(order_router)
 
 # Register global handlers (ControllerAdvice equivalent)
 app.add_exception_handler(HTTPException, http_exception_handler)
